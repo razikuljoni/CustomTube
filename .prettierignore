@@ -1,0 +1,9 @@
+.next/
+node_modules/
+dist/
+build/
+coverage/
+public/
+*.log
+package-lock.json
+pnpm-lock.yaml

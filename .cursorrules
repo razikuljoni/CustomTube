@@ -1,0 +1,16 @@
+# CustomTube AI Coding Standards & Guidelines
+
+## Package Manager & Tooling
+- Always use `pnpm` (`pnpm install`, `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm typecheck`).
+- Do NOT use `npm` or `yarn` lockfiles.
+
+## Architecture Guidelines
+- **Framework**: Next.js 16 App Router + React 19 + Tailwind CSS v4 + Shadcn UI + Prisma + Zustand.
+- **State**: Zustand store in `src/store/app-store.ts`. OAuth tokens must NOT be stored in `localStorage` or `sessionStorage`.
+- **API Proxy**: Frontend API calls go relative to `window.location.origin` via `src/lib/api.ts`. API handlers live in `src/app/api/youtube/`.
+- **Auth Handling**: Credentials passed via `Authorization: Bearer <token>` or `?apiKey=`. `src/lib/api-auth.ts` handles parsing. Return 401 JSON on missing auth.
+- **Error Handling**: Use `safeApiFetch()` for network calls to avoid unhandled rejections.
+
+## Type Safety & Linters
+- Do NOT suppress type errors (`as any`, `@ts-ignore`, `@ts-expect-error`).
+- Run `pnpm typecheck` (`npx tsc --noEmit`) to verify types.

@@ -1,0 +1,57 @@
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+pnpm-debug.log
+.env
+.DS_Store
+dist/
+.cache/
+coverage/
+*.tsbuildinfo
+
+# Next.js & Build outputs
+.next/
+build/
+out/
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# SQLite & Local DB
+*.db
+*.db-journal
+db/*.db
+
+# Log & Temporary files
+*.log
+dev.log
+server.log
+tool-results/
+*.bak
+*.bak*
+*.tmp
+*.swp
+*~
+
+# IDE & Editor files
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.sublime-*
+
+# AI Tools & Agent context/caches
+.agents/
+.claude/
+.codegraph/
+.omo/
+skills-lock.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
