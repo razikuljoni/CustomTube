@@ -4,14 +4,11 @@
  * Returns { accessToken, apiKey } – exactly one will be set.
  */
 export function getAuth(request: Request): { accessToken: string; apiKey: string } {
-  // 1. Check Authorization header (OAuth Bearer)
-  const authHeader = request.headers.get('Authorization');
-  if (authHeader?.startsWith('Bearer ')) {
-    return { accessToken: authHeader.slice(7), apiKey: '' };
-  }
-
-  // 2. Fallback: query param apiKey
   const url = new URL(request.url);
-  const apiKey = url.searchParams.get('apiKey') || '';
-  return { accessToken: '', apiKey };
+  const apiKey = url.searchParams.get('apiKey') || process.env.YOUTUBE_API_KEY || process.env.NEXT_PUBLIC_YOUTUBE_API_KEY || '';
+
+  const authHeader = request.headers.get('Authorization');
+  const accessToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : '';
+
+  return { accessToken, apiKey };
 }

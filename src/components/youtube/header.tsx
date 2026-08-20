@@ -97,6 +97,7 @@ export function Header({ onSearch, onLogoClick }: HeaderProps) {
       icon: <Layout className="h-4 w-4" />,
       settings: [
         { key: 'hideSidebar' as const, label: 'Hide Sidebar', icon: <PanelLeftClose className="h-4 w-4" /> },
+        { key: 'hideTopicBar' as const, label: 'Hide Topic Filter Bar', icon: <Layout className="h-4 w-4" /> },
         { key: 'hideRelatedVideos' as const, label: 'Hide Related Videos', icon: <ListVideo className="h-4 w-4" /> },
         { key: 'sidebarScrollable' as const, label: 'Scrollable Sidebar', icon: <PanelLeft className="h-4 w-4" /> },
         { key: 'compactMode' as const, label: 'Compact Mode', icon: <Layout className="h-4 w-4" /> },
@@ -366,6 +367,35 @@ export function Header({ onSearch, onLogoClick }: HeaderProps) {
                     <h3 className="font-medium text-sm">{group.title}</h3>
                   </div>
                   <div className="space-y-1 ml-6">
+                    {group.title === 'Theme' && (
+                      <div className="mb-3 space-y-2">
+                        <Label className="text-xs text-muted-foreground">Select Preset Theme</Label>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {[
+                            { id: 'dark', label: 'Default Dark', bg: 'bg-neutral-900 text-white border-neutral-700' },
+                            { id: 'light', label: 'Default Light', bg: 'bg-white text-black border-neutral-300' },
+                            { id: 'amoled', label: 'AMOLED Black', bg: 'bg-black text-white border-neutral-800' },
+                            { id: 'dracula', label: 'Dracula', bg: 'bg-[#282a36] text-[#f8f8f2] border-[#6272a4]' },
+                            { id: 'nord', label: 'Nord Ice', bg: 'bg-[#2e3440] text-[#eceff4] border-[#4c566a]' },
+                            { id: 'monokai', label: 'Monokai Pro', bg: 'bg-[#272822] text-[#f8f8f2] border-[#75715e]' },
+                            { id: 'cyberpunk', label: 'Cyberpunk', bg: 'bg-[#0d0f18] text-[#00f0ff] border-[#ff0055]' },
+                            { id: 'solarized', label: 'Solarized', bg: 'bg-[#002b36] text-[#839496] border-[#073642]' },
+                          ].map((t) => (
+                            <Button
+                              key={t.id}
+                              size="sm"
+                              variant="outline"
+                              className={`h-8 justify-start text-xs font-normal px-2 ${t.bg} ${
+                                extensionSettings.activeTheme === t.id ? 'ring-2 ring-primary ring-offset-1 font-semibold' : ''
+                              }`}
+                              onClick={() => updateExtensionSetting('activeTheme', t.id as any)}
+                            >
+                              {t.label}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                     {group.settings.map((setting) => (
                       <div
                         key={setting.key}
@@ -383,9 +413,14 @@ export function Header({ onSearch, onLogoClick }: HeaderProps) {
                         <Switch
                           id={`ext-${setting.key}`}
                           checked={extensionSettings[setting.key] as boolean}
-                          onCheckedChange={(checked) =>
-                            updateExtensionSetting(setting.key, checked as boolean)
-                          }
+                          onCheckedChange={(checked) => {
+                            if (setting.key === 'forceDarkMode' && checked) {
+                              updateExtensionSetting('forceLightMode', false);
+                            } else if (setting.key === 'forceLightMode' && checked) {
+                              updateExtensionSetting('forceDarkMode', false);
+                            }
+                            updateExtensionSetting(setting.key, checked as boolean);
+                          }}
                         />
                       </div>
                     ))}

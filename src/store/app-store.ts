@@ -8,6 +8,7 @@ export interface ExtensionSettings {
   sidebarScrollable: boolean;
   compactMode: boolean;
   theaterMode: boolean;
+  hideTopicBar: boolean;
 
   // Comments
   hideComments: boolean;
@@ -35,6 +36,7 @@ export interface ExtensionSettings {
   hidePlayerControls: boolean;
 
   // Theme
+  activeTheme: ThemeMode;
   forceDarkMode: boolean;
   forceLightMode: boolean;
   reduceAnimations: boolean;
@@ -44,12 +46,15 @@ export interface ExtensionSettings {
   hideTrending: boolean;
 }
 
+export type ThemeMode = 'dark' | 'light' | 'amoled' | 'dracula' | 'nord' | 'monokai' | 'cyberpunk' | 'solarized';
+
 export const defaultExtensionSettings: ExtensionSettings = {
   hideSidebar: false,
   hideRelatedVideos: false,
   sidebarScrollable: false,
   compactMode: false,
   theaterMode: false,
+  hideTopicBar: false,
   hideComments: false,
   hideLiveChat: true,
   hideShorts: false,
@@ -67,6 +72,7 @@ export const defaultExtensionSettings: ExtensionSettings = {
   loopVideo: false,
   defaultPlaybackSpeed: 1,
   hidePlayerControls: false,
+  activeTheme: 'dark',
   forceDarkMode: false,
   forceLightMode: false,
   reduceAnimations: false,
@@ -95,6 +101,8 @@ interface AppState {
   setSearchQuery: (query: string) => void;
   searchPageToken: string | null;
   setSearchPageToken: (token: string | null) => void;
+  activeTopic: string;
+  setActiveTopic: (topic: string) => void;
 
   // Extension Settings
   extensionSettings: ExtensionSettings;
@@ -133,6 +141,8 @@ export const useAppStore = create<AppState>()(
       setSearchQuery: (query) => set({ searchQuery: query }),
       searchPageToken: null,
       setSearchPageToken: (token) => set({ searchPageToken: token }),
+      activeTopic: 'All',
+      setActiveTopic: (topic) => set({ activeTopic: topic }),
 
       // Extension Settings
       extensionSettings: defaultExtensionSettings,
@@ -157,8 +167,8 @@ export const useAppStore = create<AppState>()(
       name: 'yt-custom-store',
       partialize: (state) => ({
         googleClientId: state.googleClientId,
-        // NOTE: googleAccessToken is NOT persisted — OAuth tokens expire (~1 hour).
-        // Re-authentication is required on page reload, which is safer.
+        googleAccessToken: state.googleAccessToken,
+        googleUser: state.googleUser,
         extensionSettings: state.extensionSettings,
       }),
     }

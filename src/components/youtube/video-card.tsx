@@ -36,7 +36,7 @@ export function VideoCard({ video, onClick, variant = 'grid' }: VideoCardProps) 
     return (
       <button
         onClick={() => onClick(video.videoId)}
-        className="w-full flex gap-2 text-left group cursor-pointer"
+        className="w-full flex gap-2 text-left group cursor-pointer p-1.5 rounded-lg transition-all duration-150 hover:bg-card hover:shadow-sm hover:border hover:border-border/50 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <div className="relative shrink-0 w-40 aspect-video rounded-lg overflow-hidden bg-muted">
           <img
@@ -78,7 +78,7 @@ export function VideoCard({ video, onClick, variant = 'grid' }: VideoCardProps) 
     return (
       <button
         onClick={() => onClick(video.videoId)}
-        className="w-full flex gap-4 text-left group cursor-pointer p-2 rounded-lg hover:bg-muted/50"
+        className="w-full flex gap-4 text-left group cursor-pointer p-2 rounded-xl transition-all duration-200 hover:bg-card hover:shadow-md hover:border hover:border-border/60 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <div className="relative shrink-0 w-64 aspect-video rounded-xl overflow-hidden bg-muted">
           <img
@@ -118,7 +118,7 @@ export function VideoCard({ video, onClick, variant = 'grid' }: VideoCardProps) 
   return (
     <button
       onClick={() => onClick(video.videoId)}
-      className="w-full text-left group cursor-pointer"
+      className="w-full text-left group cursor-pointer p-2 rounded-xl transition-all duration-200 hover:bg-card hover:shadow-md hover:border hover:border-border/60 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-muted">
         <img

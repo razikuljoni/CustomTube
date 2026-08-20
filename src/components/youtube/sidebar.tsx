@@ -27,26 +27,26 @@ interface SidebarProps {
 }
 
 const mainItems = [
-  { icon: Home, label: 'Home', mode: 'home' as const },
-  { icon: Flame, label: 'Trending', mode: 'home' as const },
-  { icon: ListVideo, label: 'Subscriptions', mode: 'home' as const },
+  { icon: Home, label: 'Home', mode: 'home' as const, query: undefined },
+  { icon: Flame, label: 'Trending', mode: 'home' as const, query: undefined },
+  { icon: ListVideo, label: 'Subscriptions', mode: 'search' as const, query: 'Subscriptions' },
 ];
 
 const libraryItems = [
-  { icon: Clock, label: 'History' },
-  { icon: ThumbsUp, label: 'Liked Videos' },
+  { icon: Clock, label: 'History', mode: 'search' as const, query: 'History' },
+  { icon: ThumbsUp, label: 'Liked Videos', mode: 'search' as const, query: 'Liked Videos' },
 ];
 
 const exploreItems = [
-  { icon: Flame, label: 'Trending' },
-  { icon: Music, label: 'Music' },
-  { icon: Gamepad2, label: 'Gaming' },
-  { icon: Newspaper, label: 'News' },
-  { icon: Trophy, label: 'Sports' },
-  { icon: Lightbulb, label: 'Learning' },
-  { icon: Shirt, label: 'Fashion & Beauty' },
-  { icon: Radio, label: 'Podcasts' },
-  { icon: Film, label: 'Movies' },
+  { icon: Flame, label: 'Trending', mode: 'home' as const, query: undefined },
+  { icon: Music, label: 'Music', mode: 'search' as const, query: 'Music' },
+  { icon: Gamepad2, label: 'Gaming', mode: 'search' as const, query: 'Gaming' },
+  { icon: Newspaper, label: 'News', mode: 'search' as const, query: 'News' },
+  { icon: Trophy, label: 'Sports', mode: 'search' as const, query: 'Sports' },
+  { icon: Lightbulb, label: 'Learning', mode: 'search' as const, query: 'Learning' },
+  { icon: Shirt, label: 'Fashion & Beauty', mode: 'search' as const, query: 'Fashion & Beauty' },
+  { icon: Radio, label: 'Podcasts', mode: 'search' as const, query: 'Podcasts' },
+  { icon: Film, label: 'Movies', mode: 'search' as const, query: 'Movies' },
 ];
 
 export function Sidebar({ onNavigate }: SidebarProps) {
@@ -85,8 +85,8 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           <Button
             key={item.label}
             variant={viewMode === item.mode ? 'secondary' : 'ghost'}
-            className="w-full justify-start gap-5 h-10 px-3 font-normal text-sm"
-            onClick={() => handleNav(item.mode)}
+            className="w-full justify-start gap-5 h-10 px-3 font-normal text-sm cursor-pointer transition-all hover:bg-muted/80 active:scale-[0.98]"
+            onClick={() => handleNav(item.mode, item.query)}
           >
             <item.icon className="h-5 w-5 shrink-0" />
             <span>{item.label}</span>
@@ -103,8 +103,8 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           <Button
             key={item.label}
             variant="ghost"
-            className="w-full justify-start gap-5 h-10 px-3 font-normal text-sm"
-            onClick={() => handleNav('home')}
+            className="w-full justify-start gap-5 h-10 px-3 font-normal text-sm cursor-pointer transition-all hover:bg-muted/80 active:scale-[0.98]"
+            onClick={() => handleNav(item.mode, item.query)}
           >
             <item.icon className="h-5 w-5 shrink-0" />
             <span>{item.label}</span>
@@ -121,8 +121,8 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           <Button
             key={item.label}
             variant="ghost"
-            className="w-full justify-start gap-5 h-10 px-3 font-normal text-sm"
-            onClick={() => handleNav('home')}
+            className="w-full justify-start gap-5 h-10 px-3 font-normal text-sm cursor-pointer transition-all hover:bg-muted/80 active:scale-[0.98]"
+            onClick={() => handleNav(item.mode, item.query)}
           >
             <item.icon className="h-5 w-5 shrink-0" />
             <span>{item.label}</span>

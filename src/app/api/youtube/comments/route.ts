@@ -18,14 +18,19 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const data = await fetchYouTube<any>('commentThreads', {
+    const apiOrder = order === 'newest' || order === 'time' ? 'time' : 'relevance';
+    const apiParams: Record<string, string> = {
       part: 'snippet,replies',
       videoId,
       maxResults,
-      pageToken,
-      order,
+      order: apiOrder,
       textFormat: 'plainText',
-    }, apiKey, accessToken);
+    };
+    if (pageToken) {
+      apiParams.pageToken = pageToken;
+    }
+
+    const data = await fetchYouTube<any>('commentThreads', apiParams, apiKey, accessToken);
 
     const items = (data.items || []).map((item: any) => {
       const topLevel = item.snippet?.topLevelComment?.snippet || {};
@@ -55,9 +60,11 @@ export async function GET(request: NextRequest) {
       totalResults: data.pageInfo?.totalResults || 0,
     });
   } catch (error: any) {
+    const isAuthErr = error.isUnauthorized || error.code === 401 || error.code === 403;
+    const status = isAuthErr ? (error.code === 403 ? 403 : 401) : 500;
     return NextResponse.json({
       error: error.message || 'Failed to fetch comments',
-      errorType: error.isUnauthorized ? 'unauthorized' : error.isBlocked ? 'blocked' : error.isInvalidKey ? 'invalid_key' : error.isQuotaExceeded ? 'quota' : 'unknown',
-    }, { status: error.isUnauthorized ? 401 : 500 });
+      errorType: isAuthErr ? 'unauthorized' : error.isBlocked ? 'blocked' : error.isInvalidKey ? 'invalid_key' : error.isQuotaExceeded ? 'quota' : 'unknown',
+    }, { status });
   }
 }

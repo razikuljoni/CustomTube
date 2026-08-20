@@ -71,6 +71,7 @@ export interface YouTubeApiError {
   isInvalidKey: boolean;
   isQuotaExceeded: boolean;
   isUnauthorized: boolean;
+  isInsufficientScope: boolean;
 }
 
 export async function fetchYouTube<T>(
@@ -79,16 +80,31 @@ export async function fetchYouTube<T>(
   apiKey: string,
   accessToken?: string
 ): Promise<T> {
+  const effectiveApiKey = apiKey || process.env.YOUTUBE_API_KEY || process.env.NEXT_PUBLIC_YOUTUBE_API_KEY || '';
   const url = new URL(`${BASE_URL}/${endpoint}`);
   Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
-
-  if (accessToken) {
-    url.searchParams.set('access_token', accessToken);
-  } else {
-    url.searchParams.set('key', apiKey);
+  if (effectiveApiKey) {
+    url.searchParams.set('key', effectiveApiKey);
   }
 
-  const res = await fetch(url.toString());
+  const headers: Record<string, string> = {};
+  if (accessToken) {
+    headers['Authorization'] = `Bearer ${accessToken}`;
+  }
+
+  let res = await fetch(url.toString(), { headers });
+
+  if (!res.ok && accessToken && (res.status === 401 || res.status === 403)) {
+    if (effectiveApiKey) {
+      const fallbackHeaders = { ...headers };
+      delete fallbackHeaders['Authorization'];
+      const fallbackRes = await fetch(url.toString(), { headers: fallbackHeaders });
+      if (fallbackRes.ok) {
+        res = fallbackRes;
+      }
+    }
+  }
+
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     const errorMsg = err?.error?.message || `YouTube API error: ${res.status}`;
@@ -99,7 +115,8 @@ export async function fetchYouTube<T>(
     apiError.isBlocked = errorReason === 'forbidden' && errorMsg.includes('blocked');
     apiError.isInvalidKey = errorReason === 'forbidden' && (errorMsg.includes('not valid') || errorMsg.includes('invalid'));
     apiError.isQuotaExceeded = errorReason === 'quotaExceeded';
-    apiError.isUnauthorized = res.status === 401;
+    apiError.isInsufficientScope = res.status === 403 && (errorMsg.toLowerCase().includes('insufficient') || errorReason === 'insufficientPermissions');
+    apiError.isUnauthorized = res.status === 401 || apiError.isInsufficientScope || res.status === 403;
     throw apiError;
   }
   return res.json();

@@ -16,28 +16,75 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const data = await fetchYouTube<any>('search', {
+    let videoTitle = '';
+    let categoryId = '';
+    try {
+      const vDetails = await fetchYouTube<any>('videos', {
+        part: 'snippet',
+        id: videoId,
+      }, apiKey, accessToken);
+      if (vDetails.items?.[0]?.snippet) {
+        videoTitle = vDetails.items[0].snippet.title || '';
+        categoryId = vDetails.items[0].snippet.categoryId || '';
+      }
+    } catch {}
+
+    const searchParamsObj: Record<string, string> = {
       part: 'snippet',
-      relatedToVideoId: videoId,
       type: 'video',
       maxResults,
       videoEmbeddable: 'true',
-    }, apiKey, accessToken);
+    };
 
-    const videoIds = data.items?.map((i: any) => i.id.videoId).filter(Boolean) || [];
+    if (videoTitle) {
+      const cleanTitle = videoTitle.replace(/[^\w\s]/gi, ' ').trim().slice(0, 60);
+      searchParamsObj.q = cleanTitle;
+    }
+    if (categoryId) {
+      searchParamsObj.videoCategoryId = categoryId;
+    }
+
+    let data: any = null;
+    try {
+      data = await fetchYouTube<any>('search', searchParamsObj, apiKey, accessToken);
+    } catch {}
+
+    if (!data || !data.items || data.items.length === 0) {
+      try {
+        data = await fetchYouTube<any>('videos', {
+          part: 'snippet',
+          chart: 'mostPopular',
+          maxResults,
+        }, apiKey, accessToken);
+        if (data?.items) {
+          data.items = data.items.map((item: any) => ({
+            ...item,
+            id: { videoId: item.id },
+          }));
+        }
+      } catch {
+        data = { items: [] };
+      }
+    }
+
+    const filteredItems = (data.items || []).filter((i: any) => i.id?.videoId && i.id.videoId !== videoId);
+
+    const videoIds = filteredItems.map((i: any) => i.id.videoId).filter(Boolean);
 
     let durationsMap: Record<string, string> = {};
     if (videoIds.length > 0) {
-      const statsData = await fetchYouTube<any>('videos', {
-        part: 'contentDetails,liveBroadcastContent',
-        id: videoIds.join(','),
-      }, apiKey, accessToken);
-      statsData.items?.forEach((item: any) => {
-        durationsMap[item.id] = item.contentDetails?.duration || '';
-      });
+      try {
+        const statsData = await fetchYouTube<any>('videos', {
+          part: 'contentDetails',
+          id: videoIds.join(','),
+        }, apiKey, accessToken);
+        statsData.items?.forEach((item: any) => {
+          durationsMap[item.id] = item.contentDetails?.duration || '';
+        });
+      } catch {}
     }
 
-    const channelIds = [...new Set(data.items?.map((i: any) => i.snippet?.channelId).filter(Boolean))];
+    const channelIds = [...new Set(filteredItems.map((i: any) => i.snippet?.channelId).filter(Boolean))];
     let channelThumbs: Record<string, string> = {};
     if (channelIds.length > 0) {
       try {
@@ -51,7 +98,7 @@ export async function GET(request: NextRequest) {
       } catch {}
     }
 
-    const items = (data.items || []).map((item: any) => {
+    const items = filteredItems.map((item: any) => {
       const sn = item.snippet;
       return {
         videoId: item.id.videoId,

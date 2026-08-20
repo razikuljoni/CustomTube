@@ -6,6 +6,7 @@ import { type YouTubeVideo, type VideoCardData } from '@/lib/youtube';
 import { apiFetch } from '@/lib/api';
 import { Header } from '@/components/youtube/header';
 import { Sidebar } from '@/components/youtube/sidebar';
+import { TopicBar } from '@/components/youtube/topic-bar';
 import { VideoPlayer } from '@/components/youtube/video-player';
 import { VideoInfo } from '@/components/youtube/video-info';
 import { CommentSection } from '@/components/youtube/comment-section';
@@ -57,9 +58,53 @@ export default function AppShell() {
     setCurrentVideoId,
     searchQuery,
     setSearchQuery,
+    activeTopic,
+    setActiveTopic,
     extensionSettings,
     mobileSidebarOpen,
   } = useAppStore();
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const { activeTheme, forceDarkMode, forceLightMode, reduceAnimations } = extensionSettings;
+
+    root.classList.remove(
+      'dark',
+      'theme-dark',
+      'theme-light',
+      'theme-amoled',
+      'theme-dracula',
+      'theme-nord',
+      'theme-monokai',
+      'theme-cyberpunk',
+      'theme-solarized'
+    );
+
+    let effectiveTheme = activeTheme || 'dark';
+    if (forceDarkMode) {
+      effectiveTheme = 'dark';
+    } else if (forceLightMode) {
+      effectiveTheme = 'light';
+    }
+
+    if (effectiveTheme !== 'light') {
+      root.classList.add('dark');
+    }
+    if (effectiveTheme !== 'dark' && effectiveTheme !== 'light') {
+      root.classList.add(`theme-${effectiveTheme}`);
+    } else if (effectiveTheme === 'dark') {
+      root.classList.add('theme-dark');
+    } else if (effectiveTheme === 'light') {
+      root.classList.add('theme-light');
+    }
+
+    root.setAttribute('data-reduce-animations', String(reduceAnimations || false));
+  }, [
+    extensionSettings.activeTheme,
+    extensionSettings.forceDarkMode,
+    extensionSettings.forceLightMode,
+    extensionSettings.reduceAnimations,
+  ]);
 
   const [trendingVideos, setTrendingVideos] = useState<VideoCardData[]>([]);
   const [trendingLoading, setTrendingLoading] = useState(false);
@@ -160,14 +205,25 @@ export default function AppShell() {
     }
   }, [viewMode, currentVideoId, fetchVideoDetails, fetchRelated]);
 
-  const handleSearch = (query: string) => { setApiError(null); setSearchQuery(query); setViewMode('search'); };
+  const handleTopicSelect = (topic: string) => {
+    setApiError(null);
+    setActiveTopic(topic);
+    if (topic === 'All') {
+      setSearchQuery('');
+      setViewMode('home');
+    } else {
+      setSearchQuery(topic);
+      setViewMode('search');
+    }
+  };
+  const handleSearch = (query: string) => { setApiError(null); setActiveTopic(query); setSearchQuery(query); setViewMode('search'); };
   const handleVideoClick = (videoId: string) => { setApiError(null); setCurrentVideoId(videoId); setViewMode('watch'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const handleNavigate = (mode: 'home' | 'search' | 'watch', query?: string) => {
     setApiError(null);
-    if (mode === 'home') { setViewMode('home'); setCurrentVideoId(null); setSearchQuery(''); }
-    else if (mode === 'search' && query) { setSearchQuery(query); setViewMode('search'); setCurrentVideoId(null); }
+    if (mode === 'home') { setActiveTopic('All'); setViewMode('home'); setCurrentVideoId(null); setSearchQuery(''); }
+    else if (mode === 'search' && query) { setActiveTopic(query); setSearchQuery(query); setViewMode('search'); setCurrentVideoId(null); }
   };
-  const handleLogoClick = () => { setApiError(null); setViewMode('home'); setCurrentVideoId(null); setSearchQuery(''); };
+  const handleLogoClick = () => { setApiError(null); setActiveTopic('All'); setViewMode('home'); setCurrentVideoId(null); setSearchQuery(''); };
 
   // --- Not authenticated: show Google Login ---
   if (!googleClientId || !googleAccessToken) {
@@ -351,6 +407,9 @@ export default function AppShell() {
           </div>
         )}
         <main className={cn('flex-1 min-w-0 transition-all duration-200', extensionSettings.theaterMode && viewMode === 'watch' ? 'max-w-[1800px] mx-auto w-full' : '')}>
+          {viewMode !== 'watch' && !extensionSettings.hideTopicBar && (
+            <TopicBar activeTopic={activeTopic} onSelectTopic={handleTopicSelect} />
+          )}
           {viewMode === 'watch' && currentVideoId ? (
             <div className="flex flex-col lg:flex-row gap-6 p-4 md:p-6">
               <div className={cn('flex-1 min-w-0', extensionSettings.theaterMode && 'max-w-full')}>
@@ -372,7 +431,11 @@ export default function AppShell() {
                   <div className="space-y-3">
                     {relatedLoading ? Array.from({ length: 8 }).map((_, i) => (
                       <div key={i} className="flex gap-2"><Skeleton className="w-40 aspect-video rounded-lg shrink-0" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-full" /><Skeleton className="h-3 w-3/4" /><Skeleton className="h-3 w-1/2" /></div></div>
-                    )) : relatedVideos.map((rv) => <VideoCard key={rv.videoId} video={rv} onClick={handleVideoClick} variant="sidebar" />)}
+                    )) : relatedVideos.length > 0 ? (
+                      relatedVideos.map((rv) => <VideoCard key={rv.videoId} video={rv} onClick={handleVideoClick} variant="sidebar" />)
+                    ) : (
+                      <p className="text-xs text-muted-foreground">No related videos found</p>
+                    )}
                   </div>
                 </div>
               )}

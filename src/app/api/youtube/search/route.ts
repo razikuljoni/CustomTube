@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
     let durationsMap: Record<string, string> = {};
     if (videoIds.length > 0) {
       const statsData = await fetchYouTube<any>('videos', {
-        part: 'contentDetails,liveBroadcastContent',
+        part: 'contentDetails',
         id: videoIds.join(','),
       }, apiKey, accessToken);
       statsData.items?.forEach((item: any) => {
@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
         thumbnailHigh: sn.thumbnails?.high?.url || sn.thumbnails?.medium?.url || '',
         publishedAt: sn.publishedAt,
         duration: formatDuration(durationsMap[item.id.videoId] || ''),
-        liveBroadcastContent: '',
+        liveBroadcastContent: sn.liveBroadcastContent || 'none',
       };
     });
 

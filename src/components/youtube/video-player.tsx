@@ -26,23 +26,18 @@ export function VideoPlayer({ videoId }: VideoPlayerProps) {
   const getEmbedUrl = useCallback(() => {
     const params = new URLSearchParams({
       autoplay: String(extensionSettings.autoPlay ? 1 : 0),
-      loop: String(extensionSettings.loopVideo ? 1 : 0),
-      playlist: extensionSettings.loopVideo ? videoId : '',
       modestbranding: '1',
       rel: '0',
-      start: '0',
       enablejsapi: '1',
-      origin: typeof window !== 'undefined' ? window.location.origin : '',
     });
+
+    if (extensionSettings.loopVideo) {
+      params.set('loop', '1');
+      params.set('playlist', videoId);
+    }
 
     if (extensionSettings.hideAnnotations) {
       params.set('iv_load_policy', '3');
-    }
-    if (extensionSettings.hideCards) {
-      params.set('controls', '0');
-    }
-    if (extensionSettings.hideEndScreen) {
-      params.set('controls', '0');
     }
     if (extensionSettings.hidePlayerControls) {
       params.set('controls', '0');
