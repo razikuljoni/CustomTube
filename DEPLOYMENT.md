@@ -1,5 +1,7 @@
 # CustomTube Deployment Guide
 
+**Live Production URL:** [https://customtube-ten.vercel.app/](https://customtube-ten.vercel.app/)
+
 This project is configured for deployment across multiple hosting providers: **Vercel**, **Cloudflare Pages / Workers**, **Docker Containers**, and **Self-Hosted Node.js / VPS**.
 
 ---
@@ -34,6 +36,7 @@ Using OpenNext for Cloudflare (`@opennextjs/cloudflare`):
    ```
 
 Alternatively, use **Cloudflare Pages**:
+
 - Build Command: `pnpm build`
 - Build Output Directory: `.next`
 - Add Environment Variables in Cloudflare Pages dashboard.
@@ -43,11 +46,13 @@ Alternatively, use **Cloudflare Pages**:
 ## 3. Deploying with Docker (Host Anywhere)
 
 ### Build Docker Image
+
 ```bash
 docker build -t customtube:latest .
 ```
 
 ### Run Docker Container
+
 ```bash
 docker run -d \
   -p 3000:3000 \
@@ -58,8 +63,9 @@ docker run -d \
 ```
 
 ### Docker Compose (Optional)
+
 ```yaml
-version: '3.8'
+version: "3.8"
 services:
   customtube:
     build: .
@@ -74,8 +80,8 @@ services:
 
 ## 4. Environment Variables Reference
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `NEXT_PUBLIC_YOUTUBE_API_KEY` | Yes | Client & server YouTube Data API key |
-| `YOUTUBE_API_KEY` | Optional | Server-only fallback YouTube API key |
-| `DATABASE_URL` | Yes | Database connection string (default: `file:./dev.db`) |
+| Variable                      | Required | Description                                           |
+| ----------------------------- | -------- | ----------------------------------------------------- |
+| `NEXT_PUBLIC_YOUTUBE_API_KEY` | Yes      | Client & server YouTube Data API key                  |
+| `YOUTUBE_API_KEY`             | Optional | Server-only fallback YouTube API key                  |
+| `DATABASE_URL`                | Yes      | Database connection string (default: `file:./dev.db`) |

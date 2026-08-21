@@ -14,10 +14,26 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://customtube-ten.vercel.app"),
   title: "CustomTube - YouTube with Superpowers",
-  description: "A YouTube client with extension-like UI customization. Hide elements, customize your experience.",
+  description:
+    "A YouTube web client with extension-like UI customization, themes, topic filters, and decluttered feeds.",
   icons: {
     icon: "/favicon.ico",
+  },
+  openGraph: {
+    title: "CustomTube - YouTube with Superpowers",
+    description:
+      "A YouTube web client with extension-like UI customization, themes, topic filters, and decluttered feeds.",
+    url: "https://customtube-ten.vercel.app",
+    siteName: "CustomTube",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CustomTube - YouTube with Superpowers",
+    description:
+      "A YouTube web client with extension-like UI customization, themes, topic filters, and decluttered feeds.",
   },
 };
 
